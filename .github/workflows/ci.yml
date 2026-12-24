@@ -1,0 +1,36 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env: { POSTGRES_USER: careloop, POSTGRES_PASSWORD: careloop, POSTGRES_DB: careloop }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U careloop" --health-interval 2s --health-retries 30
+    env:
+      DATABASE_URL: postgresql://careloop:careloop@127.0.0.1:5432/careloop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip }
+      - run: pip install -c constraints.txt -e ".[dev]"
+      - run: ruff check . && ruff format --check .
+      - run: python -m careloop migrate && alembic check
+      - run: pytest -n auto
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: A fresh clone starts with one command
+        run: docker compose up --build --detach --wait --wait-timeout 240
+      - run: curl --fail --silent http://127.0.0.1:8000/healthz
+      - if: failure()
+        run: docker compose logs

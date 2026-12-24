@@ -1,0 +1,20 @@
+{% macro care_line(strip, big=False) %}
+<svg class="care-line{% if big %} big{% endif %}" viewBox="0 0 252 20" role="img" aria-label="Last eight weeks. {{ strip.summary }}">
+  {% set end = strip.gap_from if strip.gap_from is not none else strip.today %}
+  <line x1="0" x2="{{ end * 2.4 + 6 }}" y1="10" y2="10" class="solid"/>
+  {% if strip.gap_from is not none and strip.today > strip.gap_from %}
+  <line x1="{{ end * 2.4 + 6 }}" x2="{{ strip.today * 2.4 + 6 }}" y1="10" y2="10" class="gap"/>
+  {% endif %}
+  <line x1="{{ strip.today * 2.4 + 6 }}" x2="{{ strip.today * 2.4 + 6 }}" y1="1" y2="19" class="today"/>
+  {% for m in strip.marks %}
+  {% set x = m.x * 2.4 + 6 %}
+  {% set cls = "done" if m.done else ("late" if m.x <= strip.today else "ahead") %}
+  {% if m.kind == "order" %}<rect x="{{ x - 4 }}" y="6" width="8" height="8" rx="1.5" class="{{ cls }}"><title>{{ m.title }}</title></rect>
+  {% elif m.kind == "test" %}<path d="M{{ x }} 4.5 L{{ x + 5.5 }} 10 L{{ x }} 15.5 L{{ x - 5.5 }} 10 Z" class="{{ cls }}"><title>{{ m.title }}</title></path>
+  {% else %}<circle cx="{{ x }}" cy="10" r="{{ 4 if m.kind == 'check_in' else 2.5 }}" class="{{ cls }}"><title>{{ m.title }}</title></circle>{% endif %}
+  {% endfor %}
+</svg>
+{% endmacro %}
+{% macro care_key() %}
+<p class="key"><span><i class="k-circle"></i>check-in</span><span><i class="k-square"></i>medicine runs out</span><span><i class="k-diamond"></i>blood test</span><span><i class="k-open"></i>not done</span><span><i class="k-gap"></i>gone quiet</span></p>
+{% endmacro %}

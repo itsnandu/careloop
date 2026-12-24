@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Admin - CareLoop{% endblock %}
+{% block main %}
+<div class="page">
+<h1>Admin</h1>
+{% if flash %}<p class="flash" role="status">{{ flash }}</p>{% endif %}
+<div class="admin-actions">
+<section class="panel"><h2>Daily check</h2><p>It runs by itself every morning. Running it again finds nothing twice.</p>
+<form method="post" action="/admin/daily-check"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="primary">Run it now</button></form></section>
+<section class="panel"><h2>Reset sample data</h2><p>Deletes every member, message, decision and audit entry, then creates the 50 made-up members again. Logins stay.{% if resets_at %} This also happens every night at {{ resets_at.strftime("%H:%M") }}{% if real_chats %}, but it is paused while a real chat is connected ({{ real_chats }} now){% endif %}.{% endif %}</p>
+<form method="post" action="/admin/reset" class="stack"><input type="hidden" name="csrf" value="{{ csrf }}"><label>Type reset to confirm<input name="confirm" autocomplete="off"></label><button class="danger">Reset sample data</button></form></section>
+<section class="panel"><h2>Logins</h2><ul>{% for u in users %}<li>{{ u.username }}: {{ u.role }}{% if u.is_demo %}, made-up members only{% endif %}</li>{% endfor %}</ul></section>
+</div>
+<h2>Audit log</h2>
+<form class="filters" method="get"><label>Action<select name="action"><option value="">All</option>{% for a in actions %}<option{% if a == action %} selected{% endif %}>{{ a }}</option>{% endfor %}</select></label><button>Filter</button></form>
+<div class="scroll"><table><thead><tr><th>When</th><th>Who</th><th>What</th><th>Member</th><th>Detail</th></tr></thead><tbody>
+{% for e in entries %}<tr><td><time>{{ e.at|local("%d %b, %H:%M:%S") }}</time></td><td>{{ e.actor }}</td><td>{{ e.action }}{% if e.entity %} #{{ e.entity_id }}{% endif %}</td><td>{% if e.member_id %}<a href="/members/{{ e.member_id }}">{{ e.member_id }}</a>{% endif %}</td><td>{% for k, v in e.detail.items() if v is not none %}{{ k }}: {{ v }}{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>{% endfor %}
+</tbody></table></div>
+</div>
+{% endblock %}

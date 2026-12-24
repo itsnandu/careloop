@@ -1,0 +1,9 @@
+{% set job = detail.item %}
+<h3>{{ job.payload.title }}</h3>
+<p>The refill reminder was approved {{ job.created_at|ago }}. Place the order, then mark it here so the member counts as recovered.</p>
+{% if job.status == "manual" %}
+<form method="post" action="/tasks/{{ job.id }}/done" hx-post="/tasks/{{ job.id }}/done" hx-target="#workspace">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <button class="primary">Order placed</button>
+</form>
+{% else %}<p class="notice">Done.</p>{% endif %}

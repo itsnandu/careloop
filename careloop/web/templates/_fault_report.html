@@ -1,0 +1,7 @@
+{% if partial %}{% include "_tour.html" %}{% endif %}
+{% if error %}<p class="problem" role="alert">{{ error }}</p>
+{% else %}
+<p class="verdict {{ 'met' if report.passed else 'missed' }}" role="status">{{ "It behaved as expected" if report.passed else "It did not behave as expected" }}</p>
+<ol class="steps">{% for s in report.steps %}<li>{{ s }}</li>{% endfor %}</ol>
+{% if report.message_id %}<p><a href="/queue/message/{{ report.message_id }}">See the message</a></p>{% endif %}
+{% endif %}

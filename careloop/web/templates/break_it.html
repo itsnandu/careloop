@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Break it - CareLoop{% endblock %}
+{% block main %}
+<div class="page">
+<h1>Break it</h1>
+<p>Each button causes a real fault in the running system, using a made-up member. Whatever it leaves behind lands in the queue, as it would on a bad day.</p>
+{% for name, f in faults.items() %}
+<section class="fault">
+  <div><h2>{{ f.title }}</h2><p>{{ f.expected }}</p></div>
+  <form method="post" action="/break-it/{{ name }}" hx-post="/break-it/{{ name }}" hx-target="#report-{{ name }}" hx-disabled-elt="find button"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="danger">Break it</button></form>
+  <div id="report-{{ name }}" class="report">{% if ran == name %}{% include "_fault_report.html" %}{% endif %}</div>
+</section>
+{% endfor %}
+</div>
+{% endblock %}

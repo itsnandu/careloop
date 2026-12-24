@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - CareLoop{% endblock %}
+{% macro days(value) %}{% if value is none %}<span>None yet</span>{% elif value < 1 %}<span>Under a day</span>{% else %}{{ "%.1f"|format(value) }} <span>days</span>{% endif %}{% endmacro %}
+{% macro types(by_type, waiting) %}
+<div class="scroll"><table>
+<thead><tr><th>Type</th><th>Share recovered</th>{% if waiting %}<th class="n">Open</th><th class="n">Contacted</th>{% endif %}<th class="n">Recovered</th><th class="n">Dismissed</th></tr></thead>
+<tbody>{% for type, c in by_type.items() %}{% set all = c.values()|sum %}
+<tr><td>{{ STALL_NAMES[type] }}</td><td><span class="bar" title="{{ c.recovered }} of {{ all }} recovered"><i style="width:{{ (100 * c.recovered / all)|round(1) if all else 0 }}%"></i></span></td>
+{% if waiting %}<td class="n">{{ c.open }}</td><td class="n">{{ c.contacted }}</td>{% endif %}<td class="n">{{ c.recovered }}</td><td class="n">{{ c.dismissed }}</td></tr>{% endfor %}</tbody></table></div>
+{% endmacro %}
+{% block main %}
+<div class="page">
+<h1>Dashboard</h1>
+<p>{% if since %}Live since {{ since|local }}. {% endif %}{% if last_check %}Last daily check {{ last_check|local }}.{% else %}The daily check has not run yet.{% endif %}</p>
+<dl class="figures">
+  <div class="lead"><dt>Waiting for a decision</dt><dd>{{ live.totals.open }} <span>of {{ live.totals.values()|sum }} stalls found</span></dd></div>
+  <div><dt>Contacted, no change yet</dt><dd>{{ live.totals.contacted }}</dd></div>
+  <div><dt>Members recovered</dt><dd>{{ live.totals.recovered }}</dd></div>
+  <div><dt>Median time to recover</dt><dd>{{ days(live.median_days) }}</dd></div>
+</dl>
+{{ types(live.by_type, True) }}
+<h2>Messages and jobs</h2>
+<dl class="figures small">
+  <div><dt>Messages sent</dt><dd>{{ outbound.sent }}</dd></div>
+  <div><dt>Messages failed</dt><dd>{{ outbound.failed }}</dd></div>
+  <div><dt>Delivery unknown</dt><dd>{{ outbound.unknown }}</dd></div>
+  <div><dt>Jobs waiting</dt><dd>{{ jobs.queued }}</dd></div>
+  <div><dt>Jobs failed</dt><dd>{{ jobs.failed }}</dd></div>
+</dl>
+{% if problems %}
+<h2>Jobs that failed or are being retried</h2>
+<div class="scroll"><table><thead><tr><th>Job</th><th class="n">Attempts</th><th>State</th><th>Last error</th></tr></thead><tbody>
+{% for j in problems %}<tr><td>{{ j.kind|words }}</td><td class="n">{{ j.attempts }} of {{ j.max_attempts }}</td><td>{% if j.status == "failed" %}Failed {{ j.finished_at|local }}{% else %}Next try {{ j.run_at|local }}{% endif %}</td><td>{{ j.last_error }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endif %}
+{% if past and past.totals %}
+<section class="past" aria-labelledby="past-title">
+<h2 id="past-title">Example history</h2>
+<p class="notice">These {{ past.totals.values()|sum }} past cases are invented, so you can see what this page looks like after a few weeks of use. They are not results, and they are not counted above.</p>
+<dl class="figures small">
+  <div><dt>Recovered</dt><dd>{{ past.totals.recovered }} <span>of {{ past.totals.values()|sum }}</span></dd></div>
+  <div><dt>Median time to recover</dt><dd>{{ days(past.median_days) }}</dd></div>
+</dl>
+{% set top = weeks|map(attribute="recovered")|max + weeks|map(attribute="other")|max %}
+<figure class="weeks">
+<figcaption>Past cases by the week they were found <span class="key"><span><i></i>Recovered</span><span><i class="k-other"></i>Dismissed</span></span></figcaption>
+<ol>{% for w in weeks %}<li tabindex="0" title="Week of {{ w.starts|local('%d %b') }}: {{ w.recovered }} recovered, {{ w.other }} dismissed" aria-label="Week of {{ w.starts|local('%d %b') }}: {{ w.recovered }} recovered, {{ w.other }} dismissed">
+<span class="total">{{ w.recovered + w.other }}</span>
+{% if w.other %}<i class="other" style="height:{{ (7 * w.other / top)|round(2) }}rem"></i>{% endif %}
+{% if w.recovered %}<i style="height:{{ (7 * w.recovered / top)|round(2) }}rem"></i>{% endif %}
+<time>{{ w.starts|local("%d %b") }}</time></li>{% endfor %}</ol>
+</figure>
+{{ types(past.by_type, False) }}
+</section>
+{% endif %}
+</div>
+{% endblock %}

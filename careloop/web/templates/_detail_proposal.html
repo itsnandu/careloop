@@ -1,0 +1,66 @@
+{% set p = detail.item %}
+{% set open = p.status in ("pending", "needs_person") %}
+<h3>{% if p.stall %}{{ STALL_NAMES[p.stall.type] }}{% elif p.trigger_message %}Reply to a message{% else %}Follow-up{% endif %}</h3>
+{% if p.trigger_message %}<blockquote class="bubble in"><p>{{ p.trigger_message.body }}</p><footer>{{ p.trigger_message.created_at|local }}, sorted as {{ p.trigger_message.label|words|lower }}</footer></blockquote>{% endif %}
+{% if p.reason %}
+<div class="why">
+  <p class="reason">{% if p.reason_code %}<strong>{{ p.reason_code|words }}.</strong> {% endif %}{{ p.reason }}</p>
+  {% if detail.evidence %}
+  <ul class="evidence">{% for e in detail.evidence %}<li><span>{{ e.record }}{% if e.at %} <time>{{ e.at|local("%d %b") }}</time>{% endif %}</span><small>{{ e.note }}</small></li>{% endfor %}</ul>
+  {% endif %}
+  <p class="source">{% if p.source == "ai" %}Suggested by AI ({{ p.model }}).{% elif p.source == "offline" %}Suggested by the keyword baseline. No AI is connected.{% elif p.model %}Example history, made up.{% else %}Written by staff.{% endif %}</p>
+</div>
+{% elif p.note %}<p class="notice">{{ p.note }}</p>{% endif %}
+
+{% if not open %}
+<p class="notice">{{ p.status|words }}{% if p.decided_at %} {{ p.decided_at|local }}{% endif %}.</p>
+{% if p.final_text %}<div class="bubble out"><p>{{ p.final_text }}</p></div>{% endif %}
+{% else %}
+{% if detail.blocked and p.draft %}<p class="problem">{{ detail.blocked }}</p>{% endif %}
+{% if p.draft %}
+<div class="bubble out"><p{% if p.language == "hi" %} lang="hi"{% elif p.language == "hinglish" %} lang="hi-Latn"{% endif %}>{{ p.draft }}</p><footer>{{ TEMPLATES[p.template_name].title }}, in {{ LANGUAGE_NAMES[p.language] }}. Not sent yet.</footer></div>
+{% if detail.in_english %}<p class="translation"><strong>In English:</strong> {{ detail.in_english }}</p>{% endif %}
+{% endif %}
+<div class="actions">
+  {% if p.draft and not detail.blocked %}
+  <form method="post" action="/proposals/{{ p.id }}/approve" hx-post="/proposals/{{ p.id }}/approve" hx-target="#workspace">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="primary">Approve and send</button>
+  </form>
+  {% endif %}
+  {% if not detail.blocked %}
+  <details{% if form.body or not p.draft %} open{% endif %}>
+    <summary>{{ "Edit" if p.draft else "Write the follow-up" }}</summary>
+    <form method="post" action="/proposals/{{ p.id }}/edit" hx-post="/proposals/{{ p.id }}/edit" hx-target="#workspace" class="stack">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      {% set chosen = form.template_name or p.template_name %}
+      {% set redraw %}hx-get="/proposals/{{ p.id }}/draft" hx-target="#draft-box" hx-swap="outerHTML" hx-trigger="change" hx-include="#pick-template, #pick-language"{% endset %}
+      <div class="pair">
+      <label>Template
+        <select id="pick-template" name="template_name" {{ redraw|safe }}>
+          {% if not chosen %}<option value="" selected disabled>Choose a template</option>{% endif %}
+          {% for name in detail.options %}<option value="{{ name }}"{% if name == chosen %} selected{% endif %}>{{ TEMPLATES[name].title }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Language
+        <select id="pick-language" name="language" {{ redraw|safe }}>
+          {% for code, name in LANGUAGE_NAMES.items() %}<option value="{{ code }}"{% if code == (form.language or p.language) %} selected{% endif %}>{{ name }}</option>{% endfor %}
+        </select>
+      </label>
+      </div>
+      {% with body = form.body or p.draft or "" %}{% include "_draft_box.html" %}{% endwith %}
+      {% if not detail.window_open %}<small>Outside the 24-hour window, changed wording will be refused. Pick another template or language instead.</small>{% endif %}
+      <button class="primary">Send this version</button>
+    </form>
+  </details>
+  {% endif %}
+  <details>
+    <summary>{{ "Reject" if p.draft else "Close without a message" }}</summary>
+    <form method="post" action="/proposals/{{ p.id }}/reject" hx-post="/proposals/{{ p.id }}/reject" hx-target="#workspace" class="stack">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>Why? (optional)<input name="note" maxlength="300" placeholder="Already phoned them"></label>
+      <button>{{ "Reject and close" if p.draft else "Close" }}</button>
+    </form>
+  </details>
+</div>
+{% endif %}

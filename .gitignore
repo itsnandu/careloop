@@ -1,0 +1,14 @@
+.venv/
+.pgdata/
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+# The planning document holds a contact address and application notes.
+*.docx

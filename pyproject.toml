@@ -1,0 +1,47 @@
+[project]
+name = "careloop"
+version = "1.0.0"
+description = "Spots members about to drop out of a care programme and gives staff a ready-to-approve follow-up. Made-up data only."
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.30",
+  "sqlalchemy>=2.0.30",
+  "alembic>=1.13",
+  "psycopg[binary]>=3.2",
+  "jinja2>=3.1",
+  "python-multipart>=0.0.9",
+  "itsdangerous>=2.2",
+  "argon2-cffi>=23.1",
+  "pydantic-settings>=2.3",
+  "httpx>=0.27",
+  "anthropic>=2.0",
+  "openai>=2.0",
+  "tzdata",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-xdist>=3.6", "ruff>=0.6"]
+
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["careloop*"]
+
+[tool.setuptools.package-data]
+careloop = ["rules.toml", "static/*", "web/templates/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --dist loadgroup"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = [".pgdata"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["B008", "E501"]

@@ -1,0 +1,115 @@
+{
+ "seed": 42,
+ "stalls": [
+  {
+   "member_id": 1,
+   "type": "missed_check_in",
+   "reason": "schedule_conflict"
+  },
+  {
+   "member_id": 2,
+   "type": "unbooked_test",
+   "reason": "schedule_conflict"
+  },
+  {
+   "member_id": 6,
+   "type": "missed_check_in",
+   "reason": "lost_motivation"
+  },
+  {
+   "member_id": 7,
+   "type": "late_refill",
+   "reason": "delivery_problem"
+  },
+  {
+   "member_id": 11,
+   "type": "late_refill",
+   "reason": "cost_concern"
+  },
+  {
+   "member_id": 20,
+   "type": "missed_check_in",
+   "reason": "schedule_conflict"
+  },
+  {
+   "member_id": 22,
+   "type": "missed_check_in",
+   "reason": "unknown"
+  },
+  {
+   "member_id": 23,
+   "type": "late_refill",
+   "reason": "unknown"
+  },
+  {
+   "member_id": 25,
+   "type": "unbooked_test",
+   "reason": "unsure_how"
+  },
+  {
+   "member_id": 27,
+   "type": "late_refill",
+   "reason": "delivery_problem"
+  },
+  {
+   "member_id": 28,
+   "type": "late_refill",
+   "reason": "travelling"
+  },
+  {
+   "member_id": 28,
+   "type": "missed_check_in",
+   "reason": "travelling"
+  },
+  {
+   "member_id": 29,
+   "type": "late_refill",
+   "reason": "forgot"
+  },
+  {
+   "member_id": 34,
+   "type": "unbooked_test",
+   "reason": "unsure_how"
+  },
+  {
+   "member_id": 35,
+   "type": "missed_check_in",
+   "reason": "forgot"
+  },
+  {
+   "member_id": 38,
+   "type": "unbooked_test",
+   "reason": "unknown"
+  },
+  {
+   "member_id": 40,
+   "type": "missed_check_in",
+   "reason": "travelling"
+  },
+  {
+   "member_id": 40,
+   "type": "unbooked_test",
+   "reason": "travelling"
+  },
+  {
+   "member_id": 43,
+   "type": "unbooked_test",
+   "reason": "forgot"
+  },
+  {
+   "member_id": 47,
+   "type": "unbooked_test",
+   "reason": "cost_concern"
+  },
+  {
+   "member_id": 48,
+   "type": "late_refill",
+   "reason": "cost_concern"
+  },
+  {
+   "member_id": 49,
+   "type": "missed_check_in",
+   "reason": "lost_motivation"
+  }
+ ]
+}

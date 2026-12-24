@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}CareLoop{% endblock %}</title>
+<meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"responseHandling":[{"code":"204","swap":false},{"code":"[23]..","swap":true},{"code":"4..","swap":true,"error":false},{"code":"5..","swap":false,"error":true}]}'>
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/htmx.min.js" defer></script>
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+{% if user %}
+<nav class="rail" aria-label="Main">
+  <a class="brand" href="/"><img src="/static/icon.svg" alt="" width="28" height="28">CareLoop</a>
+  {% set path = request.url.path %}
+  {% macro link(url, name, here) %}<a href="{{ url }}"{% if here %} aria-current="page"{% endif %}>{{ name }}</a>{% endmacro %}
+  <div class="links">
+  {{ link("/", "Queue", path == "/" or path.startswith("/queue")) }}
+  {{ link("/members", "Members", path.startswith("/members")) }}
+  {{ link("/dashboard", "Dashboard", path == "/dashboard") }}
+  {{ link("/quality", "Quality", path == "/quality") }}
+  {{ link("/break-it", "Break it", path.startswith("/break-it")) }}
+  {% if user.role == "admin" %}{{ link("/admin", "Admin", path == "/admin") }}{% endif %}
+  </div>
+  <form method="post" action="/tour/start" class="take-tour"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="plain">Take the tour</button></form>
+  <form method="post" action="/logout" class="who">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <span>{{ user.username }}, {{ user.role }}</span>
+    <button class="plain">Log out</button>
+  </form>
+</nav>
+{% endif %}
+<main id="main"{% if not user %} class="bare"{% endif %}>
+  {% if user %}{% with partial = false %}{% include "_tour.html" %}{% endwith %}{% endif %}
+  {% block main %}{% endblock %}
+</main>
+{% if user %}<footer>All members and messages here are made up. CareLoop is a portfolio project, not a medical service.{% if resets_at %} The demo starts over every night at {{ resets_at.strftime('%H:%M') }} India time.{% endif %}</footer>{% endif %}
+</body>
+</html>

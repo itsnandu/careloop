@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_strip.html" import care_line, care_key %}
+{% block title %}Members - CareLoop{% endblock %}
+{% block main %}
+<div class="page">
+<h1>Members <span class="count">{{ people|length }}</span></h1>
+<form class="filters" method="get">
+  <label>Name<input name="q" value="{{ q }}" type="search"></label>
+  <label class="check"><input type="checkbox" name="stalled" value="true"{% if stalled %} checked{% endif %}> Stalled only</label>
+  <button>Filter</button>
+</form>
+{{ care_key() }}
+{% if people %}
+<div class="scroll"><table>
+<thead><tr><th>Name</th><th>Stage</th><th>Last eight weeks</th><th>Stalled on</th><th>Last wrote</th></tr></thead>
+<tbody>
+{% for m in people %}
+<tr><td><a href="/members/{{ m.id }}">{{ m.name }}</a></td><td>{{ m.stage|words }}</td><td>{{ care_line(strips[m.id]) }}</td>
+<td>{% for s in stalls.get(m.id, []) %}<span class="tag">{{ STALL_NAMES[s.type] }}{% if s.status == "contacted" %}, contacted{% endif %}</span> {% endfor %}</td>
+<td>{{ m.last_inbound_at|ago if m.last_inbound_at else "Never" }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% else %}<p class="empty">No member matches. Clear the filters to see everyone.</p>{% endif %}
+</div>
+{% endblock %}

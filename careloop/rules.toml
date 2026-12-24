@@ -1,0 +1,21 @@
+# Starting assumptions. Change them after talking to someone who does follow-ups for a living.
+timezone = "Asia/Kolkata"
+daily_check_time = "08:00"
+demo_reset_time = "03:00"         # only used when DEMO_RESET=true
+
+[stalls]
+checkin_no_reply_days = 10      # no reply to a weekly check-in for this long
+refill_runout_within_days = 5   # medicine runs out this soon and nothing is ordered
+test_unbooked_after_days = 7    # test was due this long ago and nothing is booked
+
+[sending]
+window_hours = 24               # free-form text only this long after the member's last message
+max_attempts = 5
+retry_base_seconds = 30         # gaps grow: 30 s, 2 min, 8 min, 32 min
+retry_factor = 4
+send_lease_seconds = 120        # a send still "running" after this is treated as a crash
+job_lease_seconds = 900
+
+[slots]
+times = ["10:00", "16:30"]      # times offered to members on the next working days
+days = 2

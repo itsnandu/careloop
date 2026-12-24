@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Log in - CareLoop{% endblock %}
+{% block main %}
+<div class="login">
+  <svg class="login-line" viewBox="0 0 320 40" aria-hidden="true"><line x1="0" x2="190" y1="20" y2="20" class="solid"/><line x1="190" x2="320" y1="20" y2="20" class="gap"/><circle cx="30" cy="20" r="8" class="done"/><circle cx="85" cy="20" r="8" class="done"/><circle cx="140" cy="20" r="8" class="done"/><circle cx="195" cy="20" r="8" class="late"/><circle cx="250" cy="20" r="8" class="late"/></svg>
+  <h1>CareLoop</h1>
+  <p>See which members have gone quiet, and follow up before they drop out.</p>
+  {% if error %}<p class="problem" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="/login" class="stack">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Username<input name="username" autocomplete="username" required autofocus></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="primary">Log in</button>
+  </form>
+  <small>All members and messages are made up.</small>
+</div>
+{% endblock %}

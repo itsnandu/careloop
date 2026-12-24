@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_strip.html" import care_line, care_key %}
+{% block title %}{{ member.name }} - CareLoop{% endblock %}
+{% block main %}
+<div class="page">
+{% if flash %}<p class="flash" role="status">{{ flash }}</p>{% endif %}
+<header>
+<h1>{{ member.name }}</h1>
+<p>{{ member.stage|words }} member on {{ member.channel }}. {% if member.opted_in %}Agreed to messages.{% else %}Has not agreed to messages.{% endif %} {% if window_open %}The 24-hour window is open.{% endif %}
+{% for s in live %}<span class="tag">{{ STALL_NAMES[s.type] }}{% if s.status == "contacted" %}, contacted{% endif %}</span> {% endfor %}</p>
+</header>
+{{ care_line(strip, True) }}
+{{ care_key() }}
+<div class="columns">
+<section>
+<h2>Timeline</h2>
+<ol class="timeline">
+{% for t in timeline %}
+<li class="{{ t.type }}"><time>{{ t.at|local }}</time>
+{% if t.type == "message" %}
+  {% set m = t.message %}
+  <div class="bubble {{ 'in' if m.direction == 'in' else 'out' }}{% if m.is_urgent %} urgent{% endif %}"><p>{{ m.body }}</p>
+  <footer>{% if m.direction == "in" %}{{ m.label|words if m.label else "Not sorted" }}{% else %}{{ m.status|words }}{% if m.error %}. {{ m.error }}{% endif %}{% endif %}</footer></div>
+{% elif t.type == "event" %}<p>{{ {"check_in": "Weekly check-in sent", "order": "Medicine supply ran out", "test": "Blood test due", "consult": "Consult"}[t.event.kind] }}{% if t.event.kind != "consult" %}: {% if t.done %}{{ {"check_in": "answered", "order": "next supply ordered", "test": "booked"}[t.event.kind] }}{% else %}<strong>{{ {"check_in": "no answer", "order": "nothing ordered", "test": "not booked"}[t.event.kind] }}</strong>{% endif %}{% endif %}</p>
+{% else %}<p>{{ t.text }}</p>{% endif %}</li>
+{% endfor %}
+</ol>
+</section>
+<aside>
+{% if member.channel == "simulator" %}
+<section class="panel"><h2>Write as {{ member.name.split()[0] }}</h2>
+<form method="post" action="/members/{{ member.id }}/simulate" class="stack">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Message<textarea name="body" rows="3" maxlength="1000" required placeholder="Kal se chakkar aa rahe hain">{{ example }}</textarea></label>
+<button class="primary">Send as member</button></form></section>
+{% endif %}
+<section class="panel"><h2>Suggest a follow-up</h2>
+<form method="post" action="/members/{{ member.id }}/proposal" class="stack">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Template<select name="template_name">{% for name, t in TEMPLATES.items() %}<option value="{{ name }}">{{ t.title }}</option>{% endfor %}</select></label>
+<label>Reason<input name="reason" required maxlength="300"></label>
+<button>Add to queue</button></form></section>
+{% if open_events %}
+<section class="panel"><h2>Orders and tests</h2>
+<ul class="open-events">{% for e in open_events %}
+<li><span>{{ e.title }}, {{ "runs out" if e.kind == "order" else "due" }} {{ e.due_at|local("%d %b") }}</span>
+<form method="post" action="/members/{{ member.id }}/events/{{ e.id }}/done"><input type="hidden" name="csrf" value="{{ csrf }}"><button>{{ "Order placed" if e.kind == "order" else "Test booked" }}</button></form></li>
+{% endfor %}</ul></section>
+{% endif %}
+{% if telegram_link %}<section class="panel"><h2>Test on a phone</h2><p>Send this link to one tester. It connects their Telegram chat to this member and can be used once.</p><p class="wrap"><a href="{{ telegram_link }}">{{ telegram_link }}</a></p></section>{% endif %}
+</aside>
+</div>
+</div>
+{% endblock %}

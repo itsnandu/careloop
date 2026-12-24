@@ -1,0 +1,35 @@
+{% set m = detail.item %}
+{% if m.direction == "in" %}
+<h3>{% if m.is_urgent %}Symptom reported{% else %}Message from the member{% endif %}</h3>
+<blockquote class="bubble in{% if m.is_urgent %} urgent{% endif %}"><p>{{ m.body }}</p><footer>{{ m.created_at|local }}</footer></blockquote>
+{% if m.is_urgent %}<p class="notice">Found by the {{ "keyword list" if m.label_source == "keyword" else "AI check" }}. No AI has replied and none will. Other messages to this member are held until you handle this.</p>
+{% elif m.person_reason %}<p class="notice">{{ m.person_reason }}</p>
+{% elif m.status == "received" %}<p class="notice">This has not been checked for symptoms yet. Read it yourself.</p>{% endif %}
+{% if m.handled_at %}<p class="notice">Handled {{ m.handled_at|local }}.</p>
+{% else %}
+{% if detail.blocked %}<p class="problem">{{ detail.blocked }}</p>{% else %}
+<form method="post" action="/messages/{{ m.id }}/reply" hx-post="/messages/{{ m.id }}/reply" hx-target="#workspace" class="stack">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>Your reply<textarea name="body" rows="4" maxlength="1000" required>{{ form.body or "" }}</textarea></label>
+  <button class="primary">Send reply</button>
+</form>
+{% endif %}
+<form method="post" action="/messages/{{ m.id }}/handled" hx-post="/messages/{{ m.id }}/handled" hx-target="#workspace">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <button>Mark handled without a reply</button>
+</form>
+{% endif %}
+{% else %}
+<h3>{{ {"failed": "Not delivered", "unknown": "This may or may not have arrived"}.get(m.status, "Message " ~ m.status) }}</h3>
+<div class="bubble out"><p>{{ m.body }}</p><footer>Approved {{ m.created_at|local }}</footer></div>
+{% if m.error %}<p class="notice">{{ m.error }}</p>{% endif %}
+{% if m.status in ("failed", "unknown") and not m.handled_at %}
+{% if m.status == "unknown" %}<p>Check with the member before sending again, so they do not get it twice.</p>{% endif %}
+<div class="actions">
+  {% macro act(url, label, cls="", extra="") %}<form method="post" action="{{ url }}" hx-post="{{ url }}" hx-target="#workspace"><input type="hidden" name="csrf" value="{{ csrf }}">{{ extra }}<button class="{{ cls }}">{{ label }}</button></form>{% endmacro %}
+  {% if m.status == "unknown" %}{{ act("/messages/%s/settle"|format(m.id), "It arrived", "primary", '<input type="hidden" name="arrived" value="true">'|safe) }}{% endif %}
+  {{ act("/messages/%s/send-again"|format(m.id), "Send it again", "primary" if m.status == "failed" else "") }}
+  {{ act("/messages/%s/settle"|format(m.id), "Leave it", "", '<input type="hidden" name="arrived" value="false">'|safe) }}
+</div>
+{% endif %}
+{% endif %}

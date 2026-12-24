@@ -1,0 +1,40 @@
+{% if partial %}{% include "_tour.html" %}{% endif %}
+{% from "_strip.html" import care_line, care_key %}
+{% if flash %}<p class="flash" role="status">{{ flash }}</p>{% endif %}
+<div class="workspace{% if selected and request.url.path != '/' %} has-detail{% endif %}">
+<section class="list" aria-label="Queue">
+  <h1>Queue <span class="count">{{ count }}</span></h1>
+  {% if not count %}
+  <div class="empty"><p>Nothing is waiting for you.</p><p>New stalls appear after the daily check, and messages appear as members write. To try one now, <a href="/members">open a member</a> and write a message as them.</p></div>
+  {% endif %}
+  {% for name, title in sections if queue[name] %}
+  <h2 class="{{ name }}">{{ title }} <span class="count">{{ queue[name]|length }}</span></h2>
+  <ul>
+    {% for item in queue[name] %}
+    <li><a class="row {{ name }}" href="{{ item.url }}" hx-get="{{ item.url }}" hx-target="#workspace" hx-push-url="true"{% if item.url == selected %} aria-current="true"{% endif %}>
+      <span class="top"><strong>{{ item.member.name }}</strong><time>{{ item.at|ago }}</time></span>
+      <span class="what">{{ item.headline }}</span>
+      {% if name in ("urgent", "person", "delivery") and item.preview %}<span class="preview">{{ item.preview }}</span>{% endif %}
+      {{ care_line(strips[item.member.id]) }}
+    </a></li>
+    {% endfor %}
+  </ul>
+  {% endfor %}
+</section>
+{% if detail %}
+<section class="detail" aria-label="Selected item">
+  <a class="back" href="/">Back to queue</a>
+  <header>
+    <h2><a href="/members/{{ detail.member.id }}">{{ detail.member.name }}</a></h2>
+    <p>{{ detail.member.stage|words }} member.
+      {% if not detail.member.opted_in %}Has not agreed to messages.
+      {% elif detail.window_open %}Wrote {{ detail.member.last_inbound_at|ago }}, so your own words can be sent.
+      {% else %}{% if detail.member.last_inbound_at %}Last wrote {{ detail.member.last_inbound_at|ago }}{% else %}Has never written{% endif %}, so only approved templates can be sent.{% endif %}</p>
+  </header>
+  {{ care_line(detail.strip, True) }}
+  {{ care_key() }}
+  {% if error %}<p class="problem" role="alert">{{ error }}</p>{% endif %}
+  {% include "_detail_" ~ detail.kind ~ ".html" %}
+</section>
+{% endif %}
+</div>

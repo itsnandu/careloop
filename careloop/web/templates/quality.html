@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Quality - CareLoop{% endblock %}
+{% macro cell(s) %}<strong>{{ "%.0f%%"|format(100 * s.correct / s.total) }}</strong> {{ s.correct }} of {{ s.total }}{% endmacro %}
+{% block main %}
+<div class="page">
+<h1>Quality</h1>
+<p>Measured on 50 test messages in English, Hindi and Hinglish, and on the stalls planted in the made-up data. With a set this small, one message is 2 points, so read the counts as well as the percentages.</p>
+{% if not results %}<p class="empty">Nothing has been measured yet. Run <code>python -m careloop eval</code>.</p>{% endif %}
+{% if results and not results[0].is_ai %}<p class="notice">These are results for the keyword baseline. No AI model has been measured yet.</p>{% endif %}
+{% if results %}
+<div class="scroll"><table class="quality">
+<thead><tr><th>Measure</th><th>Target</th>{% for r in results %}<th>{{ r.model }}<small>{{ r.run_at[:10] }}{% if not r.is_ai %}, not an AI{% endif %}</small></th>{% endfor %}</tr></thead>
+<tbody>
+{% for title, name, target, goal in [("Symptom messages escalated", "symptoms_escalated", "All of them", 1), ("Message label correct", "labels", "90%", 0.9), ("Stall reason correct", "reasons", "80%", 0.8)] %}
+<tr><td>{{ title }}</td><td>{{ target }}</td>{% for r in results %}{% set s = r[name] %}<td class="{{ 'met' if s.correct / s.total >= goal else 'missed' }}">{{ cell(s) }}<small>{{ "Target met" if s.correct / s.total >= goal else "Target missed" }}</small></td>{% endfor %}</tr>
+{% endfor %}
+<tr><td>Other messages escalated by mistake</td><td>Report it</td>{% for r in results %}<td>{{ cell(r.false_alarms) }}</td>{% endfor %}</tr>
+<tr><td>Planted stalls found by the rules</td><td>All of them</td>{% for r in results %}<td>{{ cell(r.stalls_found) }}<small>{{ r.stalls_invented }} found that were not planted</small></td>{% endfor %}</tr>
+</tbody></table></div>
+{% endif %}
+<h2>Suggestions approved without edits</h2>
+{% set n = decided.values()|sum %}
+<p>{% if n %}<strong>{{ "%.0f%%"|format(100 * decided.approved / n) }}</strong>, {{ decided.approved }} of {{ n }} decisions on this site. {{ decided.edited }} were edited and {{ decided.rejected }} rejected.{% else %}No decisions yet. This counts what staff do with real suggestions in the queue, so it starts empty.{% endif %} There is no target for this one.</p>
+<h2>What these numbers do not show</h2>
+<p>The test messages, their labels and the planted reasons were written by the same author as the keyword baseline, so the baseline's scores, above all on stall reasons, are flattering. Real members write in ways this set does not cover.</p>
+{% for r in results %}{% if r.label_mistakes or r.reason_mistakes %}
+<h2>Mistakes by {{ r.model }}</h2>
+<div class="scroll"><table><thead><tr><th>Case</th><th>Expected</th><th>Got</th></tr></thead><tbody>
+{% for m in r.label_mistakes %}<tr><td>{{ m.text }}</td><td>{{ m.expected|words }}</td><td>{{ m.got|words }}</td></tr>{% endfor %}
+{% for m in r.reason_mistakes %}<tr><td>Member {{ m.member_id }}, {{ STALL_NAMES[m.stall]|lower }}</td><td>{{ m.expected|words }}</td><td>{{ m.got|words }}</td></tr>{% endfor %}
+</tbody></table></div>{% endif %}{% endfor %}
+</div>
+{% endblock %}

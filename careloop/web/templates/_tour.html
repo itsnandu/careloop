@@ -1,0 +1,12 @@
+<aside id="tour" class="tour" aria-label="Tour"{% if partial %} hx-swap-oob="true"{% endif %}{% if not tour %} hidden{% endif %}>
+{% if tour and tour.finished %}
+<div><strong>That is the whole loop</strong><p>A stall found, a follow-up approved, a symptom sent to a person, an outage survived, and the mistakes in the open. Look around as long as you like.</p></div>
+{% elif tour %}
+<div><strong>{{ tour.step.title }}</strong> <span class="count">Step {{ tour.number }} of {{ tour.of }}</span><p>{{ tour.step.text }}</p></div>
+<div class="tour-actions">
+<a class="button" href="/tour/go">Show me</a>
+<form method="post" action="/tour/skip"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="plain">Skip step</button></form>
+<form method="post" action="/tour/stop"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="plain">End tour</button></form>
+</div>
+{% endif %}
+</aside>
