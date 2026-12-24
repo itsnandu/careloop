@@ -1,18 +1,19 @@
-# Render blueprint: New > Blueprint > pick this repository.
-# The worker runs inside the web service, so one paid instance is enough. A free instance sleeps when idle,
-# and while it sleeps the daily check and retries do not run.
+# Render blueprint: New > Blueprint > pick this repository. Costs nothing: a free web service here, and a free
+# Postgres from neon.com, because Render's own free database expires after 30 days.
+# The free service sleeps after 15 quiet minutes and takes about a minute to wake. Nothing is lost: the worker runs
+# inside it, and a daily check, nightly reset or retry that came due during the sleep runs on waking.
 services:
   - type: web
     name: careloop
     runtime: docker
-    plan: starter
+    plan: free
+    region: singapore  # pick the same region in Neon
     healthCheckPath: /healthz
     envVars:
       - { key: ENV, value: production }
       - { key: RUN_WORKER_IN_WEB, value: "true" }
       - { key: DEMO_RESET, value: "true" }  # set to "false" while testing with people on the website
-      - key: DATABASE_URL
-        fromDatabase: { name: careloop-db, property: connectionString }
+      - { key: DATABASE_URL, sync: false }  # the connection string from Neon
       - { key: SESSION_SECRET, generateValue: true }
       - { key: SIMULATOR_WEBHOOK_SECRET, generateValue: true }
       - { key: ADMIN_PASSWORD, generateValue: true }
@@ -25,8 +26,3 @@ services:
       - { key: TELEGRAM_BOT_TOKEN, sync: false }
       - { key: TELEGRAM_BOT_USERNAME, sync: false }
       - { key: TELEGRAM_WEBHOOK_SECRET, sync: false }
-
-databases:
-  - name: careloop-db
-    plan: basic-256mb
-    postgresMajorVersion: "18"

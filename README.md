@@ -113,7 +113,7 @@ pytest -n auto
 
 ## Deploy
 
-[`render.yaml`](render.yaml) describes one web service and one Postgres on Render; any host that runs a Dockerfile will do. With `ENV=production` the app refuses to start on weak or default secrets. After changing a `*_PASSWORD` setting, run `python -m careloop passwords`.
+[`render.yaml`](render.yaml) runs the site on Render's free plan, with a free Postgres from [Neon](https://neon.com): create the database, then paste its connection string when Render asks for `DATABASE_URL`. A free site sleeps after 15 quiet minutes and takes about a minute to wake. Work that came due meanwhile, such as the daily check, runs when it wakes. For checks on time every morning, use a paid instance. Any host that runs a Dockerfile will do. With `ENV=production` the app refuses to start on weak or default secrets. After changing a `*_PASSWORD` setting, run `python -m careloop passwords`.
 
 With `DEMO_RESET=true`, as in `render.yaml`, the sample data starts over every night at 03:00 India time, so one visitor cannot use up the queue for the next. It pauses while a real Telegram chat is connected. Turn it off while testing with people on the website, or their decisions will be deleted too.
 

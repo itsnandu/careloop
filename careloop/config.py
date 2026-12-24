@@ -41,7 +41,12 @@ class Settings(BaseSettings):
 
     @field_validator("database_url")
     @classmethod
-    def use_psycopg(cls, url: str) -> str:
+    def clean_url(cls, url: str) -> str:
+        url = url.strip()
+        # Neon offers a "-pooler" address first. The app has its own pool and sets lock_timeout when it
+        # connects, which a transaction pooler does not support, so use the direct address.
+        if ".neon.tech" in url:
+            url = url.replace("-pooler.", ".", 1)
         for prefix in ("postgres://", "postgresql://"):
             if url.startswith(prefix):
                 return "postgresql+psycopg://" + url[len(prefix) :]

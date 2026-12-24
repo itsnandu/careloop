@@ -280,3 +280,14 @@ def test_production_refuses_default_secrets(monkeypatch):
 
 def test_health(browser):
     assert browser(None).get("/healthz").text == "ok"
+
+
+def test_database_urls_from_hosts_are_accepted():
+    neon = "postgresql://u:p@ep-calm-sun-123-pooler.ap-southeast-1.aws.neon.tech/db?sslmode=require"
+    assert Settings(_env_file=None, database_url=f" {neon}\n").database_url == (
+        "postgresql+psycopg://u:p@ep-calm-sun-123.ap-southeast-1.aws.neon.tech/db?sslmode=require"
+    )
+    other = "postgres://u:p@my-pooler.example.com/db"
+    assert Settings(_env_file=None, database_url=other).database_url == (
+        "postgresql+psycopg://u:p@my-pooler.example.com/db"
+    )
